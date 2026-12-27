@@ -144,6 +144,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sf2)}
 .lh-note{font-size:11.5px;color:#444;margin:8px 0 0}
 @media (max-width:600px){.lh-bar{flex-basis:60px}.lh-c{grid-template-columns:1fr;padding:10px 16px}.doc.lh .db{padding:8px 16px 18px}}
 @media print{.doc.lh{border:0;border-radius:0}.lh-foot{position:fixed;bottom:0;left:0;right:0;margin:0;background:#fff}.lh-space{height:110px}@page{size:A4;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.pdfbox{display:flex;flex-direction:column;gap:2px;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:8px 0 4px;background:var(--sf2)}.pdfbox.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--ln))}.pdfbox.bad{border-color:color-mix(in srgb,var(--da) 45%,var(--ln))}
 .linkbtn{all:unset;cursor:pointer;color:var(--brand);font-weight:600}
 .doc-decors{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .doc-decors figure{margin:0;width:62px;text-align:center}
@@ -693,7 +694,7 @@ function docHTML(q, v, r) {
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-bottom:14px"><div><b>${D.client}:</b> ${esc(v.client.name || "—")}${v.client.company ? " — " + esc(v.client.company) : ""}</div><div><b>${D.project}:</b> ${esc(v.project.name || "—")}</div>${(() => { const sl = serviceLabels(v, ql); return sl.services.length ? `<div style="grid-column:1/-1"><b>${ql === "ar" ? "الخدمة" : "Service"}:</b> ${esc(sl.services.join(ql === "ar" ? "، " : ", "))}${sl.kinds.length ? ` — <span style="color:#62626b">${esc(sl.kinds.join(ql === "ar" ? "، " : ", "))}</span>` : ""}</div>` : ""; })()}${decorLabels(v, ql).map((g) => `<div style="grid-column:1/-1"><b>${ql === "ar" ? "الديكور" : "Set"}:</b> ${esc(g.name)} — ${g.list.map((d) => (ql === "ar" ? "ديكور " : "Decor ") + d.n).join(ql === "ar" ? "، " : ", ")}<div class="doc-decors">${g.list.slice(0, 8).map((d) => `<figure><img src="${decorImg(d.id, 300)}" alt="" referrerpolicy="no-referrer"><figcaption>${d.n}</figcaption></figure>`).join("")}</div></div>`).join("")}<div><b>${D.issue}:</b> ${fdate(v.issue, ql)}</div><div><b>${D.expiry}:</b> ${fdate(addDays(v.issue, v.validity), ql)}</div></div>
   <table><thead><tr><th style="text-align:start">${T[ql].it.svc}</th><th>${T[ql].it.qty}</th><th>${T[ql].it.price}</th><th style="text-align:end">${T[ql].it.tot}</th></tr></thead><tbody>
   ${v.items.map((it, i) => `<tr><td>${esc(it.name)}${it.notes ? `<div style="color:#62626b;font-size:11px">${esc(it.notes)}</div>` : ""}</td><td style="text-align:center">${esc(it.qty)} ${U[it.unit] || ""}</td><td style="text-align:center">${fmt(toCents(it.price) || 0, ql)}</td><td style="text-align:end">${r ? fmt(r.lines[i], ql) : "—"}</td></tr>`).join("")}</tbody></table>
-  ${r ? `<div class="sum" style="margin-top:12px"><div class="row"><span>${TT.sub}</span><span>${fmt(r.sub, ql)}</span></div><div class="row" style="color:#AD1829"><span>${TT.dsc} (${pctStr(r.dbp)})</span><span>− ${fmt(r.dsc, ql)}</span></div>${r.taxBp ? `<div class="row"><span>${TT.tax} (${pctStr(r.taxBp)})</span><span>${fmt(r.tax, ql)}</span></div>` : ""}<div class="row" style="font-weight:700;font-size:15px;border-top:1px solid #e3e3e7;margin-top:4px;padding-top:8px"><span>${TT.fin}</span><span>${fmt(r.fin, ql)}</span></div><div class="row"><span>${TT.dep} (${pctStr(r.depBp)})</span><span>${fmt(r.dep, ql)}</span></div><div class="row"><span>${TT.bal}</span><span>${fmt(r.bal, ql)}</span></div></div>` : ""}
+  ${r ? `<div class="sum" style="margin-top:12px"><div class="row"><span>${TT.sub}</span><span>${fmt(r.sub, ql)}</span></div>${r.dsc > 0 ? `<div class="row" style="color:#AD1829"><span>${TT.dsc} (${pctStr(r.dbp)})</span><span>− ${fmt(r.dsc, ql)}</span></div>` : ""}${r.taxBp ? `<div class="row"><span>${TT.tax} (${pctStr(r.taxBp)})</span><span>${fmt(r.tax, ql)}</span></div>` : ""}<div class="row" style="font-weight:700;font-size:15px;border-top:1px solid #e3e3e7;margin-top:4px;padding-top:8px"><span>${TT.fin}</span><span>${fmt(r.fin, ql)}</span></div><div class="row"><span>${TT.dep} (${pctStr(r.depBp)})</span><span>${fmt(r.dep, ql)}</span></div><div class="row"><span>${TT.bal}</span><span>${fmt(r.bal, ql)}</span></div></div>` : ""}
   <div style="margin-top:18px">${secs.length || extra.length ? `<div class="lh-terms"><h3>${D.terms}</h3>${secs.map((c, n) => `<section><h4><span>${String(n + 1).padStart(2, "0")}</span> ${esc(termText(c))}</h4>${c.b ? `<ul>${c.b.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</section>`).join("")}${extra.length ? `<section><h4><span>${String(secs.length + 1).padStart(2, "0")}</span> ${ql === "ar" ? "بنود خاصة بهذا المشروع" : "Project-specific terms"}</h4><ul>${extra.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}</div>` : ""}
   ${v.pm.length ? `<div class="lh-pay"><h3>${D.pay}</h3><div class="lh-pay-g">${v.pm.includes("cash") ? `<div class="pc"><b>${ql === "ar" ? "نقداً" : "Cash"}</b><span>${ql === "ar" ? "في مقر GONZO" : "At GONZO's office"}</span></div>` : ""}${v.pm.includes("instapay") && s.instapay ? `<div class="pc"><b>InstaPay</b><a href="${esc(s.instapay)}" dir="ltr">${esc(s.instapay.replace(/^https?:\/\//, ""))}</a></div>` : ""}${v.pm.includes("bank_transfer") && s.account ? `<div class="pc"><b>${ql === "ar" ? "تحويل بنكي" : "Bank transfer"} · ${esc(s.bankName || "")}</b><span>${D.ben}: <span dir="ltr">${esc(s.beneficiary || "—")}</span></span><span>${D.acc}: <b dir="ltr" class="mono">${esc(s.account)}</b></span>${s.iban ? `<span>IBAN: <span dir="ltr">${esc(s.iban)}</span></span>` : ""}</div>` : ""}</div><p class="lh-note">${ql === "ar" ? "يُرجى إرسال إثبات الدفع على واتساب الشركة" : "Please send proof of payment to GONZO's WhatsApp"} <b dir="ltr">${COMPANY.phone}</b></p></div>` : ""}
   <p style="text-align:center;color:#AD1829;font-weight:700;margin:16px 0 0">${D.close}</p></div></div></td></tr></tbody></table><div class="lh-foot" dir="ltr"><div class="lh-c"><span><i>✆</i>${COMPANY.phone}<br><i>☎</i>${COMPANY.landline}</span><span><i>⌖</i>18B Obbour Buildings, Salah Salem<br>Heliopolis, Cairo, Egypt</span><span><i>@</i>${COMPANY.email}</span></div><div class="lh-fbar"></div></div></div>`;
@@ -835,24 +836,123 @@ function waText(q, v, r, kind) {
   const ql = v.lang, ar = ql === "ar", exp = fdate(addDays(v.issue, v.validity), ql);
   if (kind === "customer") {
     return ar
-      ? `أهلاً ${v.client.name}،\nشكراً لتواصلك مع جونزو ميديا برودكشن 🎬\n\nمرفق عرض السعر رقم ${q.number} لمشروع «${v.project.name}».\nالإجمالي النهائي: ${fmt(r.fin, ql)}\nالعربون المطلوب: ${fmt(r.dep, ql)}\nالعرض صالح حتى: ${exp}\n\nللتواصل مع GONZO: ${COMPANY.phone}\nكلم جونزو ويلا نصور`
-      : `Hello ${v.client.name},\nThank you for contacting GONZO Media Production 🎬\n\nPlease find attached quotation ${q.number} for "${v.project.name}".\nFinal total: ${fmt(r.fin, ql)}\nDeposit required: ${fmt(r.dep, ql)}\nValid until: ${exp}\n\nContact GONZO: ${COMPANY.phone}\nGONZO — Let's shoot!`;
+      ? `أهلاً ${v.client.name}،\nشكراً لتواصلك مع جونزو ميديا برودكشن 🎬\n\nمرفق عرض السعر رقم ${q.number} لمشروع «${v.project.name}».\nالإجمالي النهائي: ${fmt(r.fin, ql)}\nالعربون المطلوب: ${fmt(r.dep, ql)}\nالعرض صالح حتى: ${exp}${v.pdfUrl ? `\n\n📄 ملف عرض السعر (PDF):\n${v.pdfUrl}` : ""}\n\nللتواصل مع GONZO: ${COMPANY.phone}\nكلم جونزو ويلا نصور`
+      : `Hello ${v.client.name},\nThank you for contacting GONZO Media Production 🎬\n\nPlease find attached quotation ${q.number} for "${v.project.name}".\nFinal total: ${fmt(r.fin, ql)}\nDeposit required: ${fmt(r.dep, ql)}\nValid until: ${exp}${v.pdfUrl ? `\n\n📄 Quotation PDF:\n${v.pdfUrl}` : ""}\n\nContact GONZO: ${COMPANY.phone}\nGONZO — Let's shoot!`;
   }
   const sentC = v.wa && v.wa.customer ? "تم فتح المحادثة مع العميل" : "لم يُرسل للعميل بعد";
-  return `عرض سعر جديد ${q.number}\nالعميل: ${v.client.name}${v.client.company ? " — " + v.client.company : ""}\nالمشروع: ${v.project.name}\nالإجمالي: ${fmt(r.fin, "ar")}\nالخصم: ${pctStr(r.dbp)} (${fmt(r.dsc, "ar")})\nالعربون: ${fmt(r.dep, "ar")}\nالمسؤول: ${uname(q.createdBy, "ar")} — أرسله: ${uname(UI.user, "ar")}\nحالة العميل: ${sentC}`;
+  return `عرض سعر جديد ${q.number}\nالعميل: ${v.client.name}${v.client.company ? " — " + v.client.company : ""}\nالمشروع: ${v.project.name}\nالإجمالي: ${fmt(r.fin, "ar")}\nالخصم: ${pctStr(r.dbp)} (${fmt(r.dsc, "ar")})\nالعربون: ${fmt(r.dep, "ar")}\nالمسؤول: ${uname(q.createdBy, "ar")} — أرسله: ${uname(UI.user, "ar")}\nحالة العميل: ${sentC}${v.pdfUrl ? `\nملف PDF: ${v.pdfUrl}` : ""}`;
 }
+/* ---------- real PDF of the quotation (rendered by the browser, so Arabic stays correct) ---------- */
+const PDFX = { busy: {}, err: {}, blobs: {}, fontCss: null };
+async function pdfFontCss() {
+  if (PDFX.fontCss !== null) return PDFX.fontCss;
+  try {
+    const css = await (await fetch("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap")).text();
+    const urls = [...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map((m) => m[1]))];
+    const map = {};
+    await Promise.all(urls.map(async (u) => { const b = await (await fetch(u)).blob(); map[u] = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); }));
+    PDFX.fontCss = css.replace(/url\((https:[^)]+)\)/g, (m, u) => `url(${map[u] || u})`);
+  } catch (e) { PDFX.fontCss = ""; }
+  return PDFX.fontCss;
+}
+function pdfCss() { return [...document.querySelectorAll("style")].map((s) => s.textContent).join("\n"); }
+function rasterize(node, w, h, scale, css) {
+  const wrap = node.cloneNode(true);
+  wrap.style.width = w + "px"; wrap.style.height = h + "px"; wrap.style.margin = "0"; wrap.style.overflow = "hidden";
+  const st = document.createElement("style"); st.textContent = css; wrap.insertBefore(st, wrap.firstChild);
+  const xml = new XMLSerializer().serializeToString(wrap);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${xml}</foreignObject></svg>`;
+  return new Promise((ok, bad) => {
+    const img = new Image();
+    img.onload = () => ok(img); img.onerror = () => bad(new Error("render failed"));
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }).then((img) => { const c = document.createElement("canvas"); c.width = Math.round(w * scale); c.height = Math.round(h * scale); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); return c; });
+}
+function jpegPdf(pages) { // pages: [{ data: Uint8Array (JPEG), w, h }] -> A4 PDF Blob
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = (x) => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put("\nendobj\n"); };
+  const W = 595.28, H = 841.89, n = pages.length;
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2, () => put(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ")}] >>`));
+  pages.forEach((p, i) => {
+    const pg = 3 + i * 3, cs = pg + 1, im = pg + 2, draw = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(pg, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${cs} 0 R >>`));
+    obj(cs, () => { put(`<< /Length ${draw.length} >>\nstream\n`); put(draw); put("\nendstream"); });
+    obj(im, () => { put(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.data.length} >>\nstream\n`); put(p.data); put("\nendstream"); });
+  });
+  const total = 3 + n * 3, xref = len;
+  put(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for (let i = 1; i < total; i++) put(String(offs[i]).padStart(10, "0") + " 00000 n \n");
+  put(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+const jpegBytes = (c) => { const b = atob(c.toDataURL("image/jpeg", 0.9).split(",")[1]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+async function buildPdf(q, v, r) {
+  const PW = 794, PH = 1123, S = 2, ql = v.lang;
+  const extra = `.pdfw{background:#fff;color:#111;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:13px;line-height:1.5;border:0!important;border-radius:0!important;overflow:visible!important}.pdfw .doc-decors{display:none}`;
+  const fontCss = await pdfFontCss();
+  if (!document.getElementById("pdfwCss")) { const st = document.createElement("style"); st.id = "pdfwCss"; st.textContent = extra; document.head.appendChild(st); }
+  const css = pdfCss() + "\n" + fontCss + "\n" + extra;
+  const host = document.createElement("div"); host.style.cssText = `position:fixed;left:-20000px;top:0;width:${PW}px;background:#fff`;
+  host.innerHTML = docHTML(q, v, r); document.body.appendChild(host);
+  try {
+    const mk = (sel) => { const w = document.createElement("div"); w.className = "doc lh pdfw"; w.dir = ql === "ar" ? "rtl" : "ltr"; w.lang = ql; w.style.width = PW + "px"; w.appendChild(host.querySelector(sel).cloneNode(true)); host.appendChild(w); return w; };
+    const head = mk(".lh-head"), body = mk(".db"), foot = mk(".lh-foot");
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const hH = Math.ceil(head.offsetHeight), fH = Math.ceil(foot.offsetHeight), bH = Math.ceil(body.offsetHeight);
+    const avail = PH - hH - fH - 12, top0 = body.getBoundingClientRect().top;
+    const atoms = [...body.querySelectorAll("tr, li, h3, h4, p, .row, .pc, .lh-pay-g, figure")].map((e) => { const b = e.getBoundingClientRect(); return [b.top - top0, b.bottom - top0]; });
+    const cuts = [...new Set(atoms.flatMap(([a, b]) => [Math.floor(a), Math.ceil(b)]).concat([bH]))].sort((a, b) => a - b);
+    const slices = []; let y = 0;
+    while (y < bH - 1) {
+      let best = Math.min(bH, y + avail);
+      if (best < bH) { const ok = cuts.filter((c) => c > y + 40 && c <= y + avail && !atoms.some(([a, b]) => a < c - 1 && b > c + 1)); if (ok.length) best = ok[ok.length - 1]; }
+      slices.push([y, best]); y = best;
+    }
+    if (slices.length > 1) { const [a, b] = slices[slices.length - 1]; if (b - a < 70) slices.pop(); } // never a page holding only the closing line
+    const [hc, bc, fc] = await Promise.all([rasterize(head, PW, hH, S, css), rasterize(body, PW, bH, S, css), rasterize(foot, PW, fH, S, css)]);
+    const pages = slices.map(([a, b]) => {
+      const c = document.createElement("canvas"); c.width = PW * S; c.height = PH * S; const x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(hc, 0, 0);
+      x.drawImage(bc, 0, a * S, PW * S, (b - a) * S, 0, hH * S, PW * S, (b - a) * S);
+      x.drawImage(fc, 0, (PH - fH) * S);
+      return { data: jpegBytes(c), w: c.width, h: c.height };
+    });
+    return jpegPdf(pages);
+  } finally { host.remove(); }
+}
+async function ensurePdf(qid, force) {
+  const q = DB.quotes.find((x) => x.id === qid); if (!q) return; const v = cur(q);
+  if (PDFX.busy[qid] || (v.pdfUrl && !force)) return;
+  const rr = tryCalc(v); if (!rr.ok) return;
+  PDFX.busy[qid] = true; PDFX.err[qid] = null; render();
+  try {
+    const blob = await buildPdf(q, v, rr.r);
+    PDFX.blobs[qid] = blob;
+    const path = `${crypto.randomUUID()}/${String(q.number).replace(/[^A-Za-z0-9-]/g, "")}-v${v.no}.pdf`;
+    const { error } = await sb.storage.from("preview-pdfs").upload(path, blob, { contentType: "application/pdf", upsert: false });
+    if (error) throw error;
+    v.pdfUrl = sb.storage.from("preview-pdfs").getPublicUrl(path).data.publicUrl;
+    touch(q); audit("quote.pdf_saved", "quote", q.id, null, { file: path }); save();
+  } catch (e) { PDFX.err[qid] = (e && e.message) || "PDF"; }
+  PDFX.busy[qid] = false; render();
+}
+async function pdfBlobFor(q) { if (PDFX.blobs[q.id]) return PDFX.blobs[q.id]; const v = cur(q); if (v.pdfUrl) { try { const b = await (await fetch(v.pdfUrl)).blob(); PDFX.blobs[q.id] = b; return b; } catch (e) {} } const rr = tryCalc(v); return rr.ok ? (PDFX.blobs[q.id] = await buildPdf(q, v, rr.r)) : null; }
 function sendCard(q, v, rr) {
   const L = t().ap; if (!rr.ok) return "";
   const list = recipients(v); v.wa = v.wa || {};
   const next = list.find((x) => x.phone && !v.wa[x.key]);
   const selfPh = normPhone(DB.settings.phones[UI.user] || "");
   return `<div class="card" style="margin-top:14px"><b style="font-size:16px">🟢 ${L.wa}</b>
-   <p class="sub" style="font-size:13px">${L.step1}</p><div class="toolbar" style="flex-wrap:wrap"><button class="btn" data-act="pdf">⬇ ${L.pdf}</button></div><p class="hint">${UI.lang === "ar" ? "اختار «حفظ كـ PDF / Save as PDF» من نافذة الطباعة — اسم الملف بيتكتب تلقائياً." : "Choose “Save as PDF” in the print dialog — the file name is filled in automatically."}</p>
+   ${(() => { const ar = UI.lang === "ar", busy = PDFX.busy[q.id], err = PDFX.err[q.id]; if (!v.pdfUrl && !busy && !err) setTimeout(() => ensurePdf(q.id)); return `<div class="pdfbox ${v.pdfUrl ? "ok" : err ? "bad" : ""}">${v.pdfUrl ? `<b>📄 ${ar ? "ملف عرض السعر PDF جاهز" : "Quotation PDF is ready"}</b><span class="sub">${ar ? "لينك الملف هيتبعت تلقائياً مع رسالة واتساب لكل رقم." : "The PDF link is sent automatically with each WhatsApp message."}</span><div class="toolbar" style="flex-wrap:wrap;margin-top:8px"><a class="btn sm" href="${esc(v.pdfUrl)}" target="_blank" rel="noopener">${ar ? "فتح الملف" : "Open PDF"}</a><button class="btn sm" data-act="pdfDownload">⬇ ${ar ? "تنزيل" : "Download"}</button>${navigator.canShare ? `<button class="btn sm" data-act="pdfShare">${ar ? "مشاركة الملف نفسه" : "Share the file"}</button>` : ""}</div>` : busy ? `<b>⏳ ${ar ? "جاري تجهيز ملف PDF…" : "Preparing the PDF…"}</b>` : err ? `<b>${ar ? "ماقدرناش نجهّز ملف PDF" : "Could not prepare the PDF"}</b><span class="sub">${ar ? "تقدر تحاول تاني، أو تحفظه من نافذة الطباعة." : "Try again, or save it from the print dialog."}</span><div class="toolbar" style="margin-top:8px"><button class="btn sm p" data-act="pdfRetry">↻ ${ar ? "حاول تاني" : "Retry"}</button><button class="btn sm" data-act="pdf">🖨 ${L.pdf}</button></div>` : ""}</div>`; })()}
    <p class="sub" style="font-size:13px;margin-top:14px">${L.step2}</p>
    ${list.map((x) => `<div class="row" style="align-items:center;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:8px"><span><b>${esc(x.label)}</b><div class="${x.kind === "customer" ? "mono" : "sub"}" dir="${x.kind === "customer" ? "ltr" : "auto"}" style="font-size:12px;text-align:start">${x.kind === "customer" ? (x.phone || L.noPhone) : L.hidden}</div></span>
-     ${v.wa[x.key] ? `<span style="display:flex;gap:6px;align-items:center"><span class="badge b-verified">✓ ${L.opened}</span><button class="btn sm" data-wa="${x.key}">↻</button></span>` : `<button class="btn p sm" data-wa="${x.key}" ${x.phone ? "" : "disabled"}>${L.open}</button>`}</div>`).join("")}
+     ${v.wa[x.key] ? `<span style="display:flex;gap:6px;align-items:center"><span class="badge b-verified">✓ ${L.opened}</span><button class="btn sm" data-wa="${x.key}">↻</button></span>` : `<button class="btn p sm" data-wa="${x.key}" ${x.phone && !PDFX.busy[q.id] ? "" : "disabled"}>${L.open}</button>`}</div>`).join("")}
    ${selfPh ? `<p class="hint">${L.self}</p>` : ""}
-   ${next ? `<button class="btn p" style="width:100%;margin-top:6px" data-wa="${next.key}">${L.next}: ${esc(next.label)} →</button>` : ""}
+   ${next ? `<button class="btn p" style="width:100%;margin-top:6px" data-wa="${next.key}" ${PDFX.busy[q.id] ? "disabled" : ""}>${L.next}: ${esc(next.label)} →</button>` : ""}
    ${v.wa.customer && q.status === "approved" ? `<button class="btn" style="width:100%;margin-top:8px" data-act="markSent">✓ ${L.confirmSent}</button>` : ""}
    <p class="hint" style="margin-top:10px">${L.sendNote}</p></div>`;
 }
@@ -1016,6 +1116,9 @@ root.addEventListener("click", (e) => {
   else if (act === "addEdit" && q) { const m = Number(normNum(document.getElementById("mins").value)); try { const tier = editingTier(m); const s = CATALOG.find((c) => c.tier === tier); cur(q).items.push({ svc: s.id, name: UI.lang === "ar" ? s.ar : s.en, unit: "minute", qty: String(m), price: String(s.orig), useRef: false, notes: "" }); touch(q); render(); } catch (err) { document.getElementById("minsErr").textContent = err.message; } }
   else if (act === "addClause" && q) { cur(q).custom.push(""); touch(q); render(); }
   else if (act === "print") { window.print(); }
+  else if (act === "pdfRetry" && q) { ensurePdf(q.id, true); }
+  else if (act === "pdfDownload" && q) { (async () => { const b = await pdfBlobFor(q); if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = pdfName(q, cur(q)) + ".pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); })(); }
+  else if (act === "pdfShare" && q) { (async () => { const b = await pdfBlobFor(q); if (!b) return; const f = new File([b], pdfName(q, cur(q)) + ".pdf", { type: "application/pdf" }); const r = tryCalc(cur(q)); const data = { files: [f], text: r.ok ? waText(q, cur(q), r.r, "customer") : "" }; try { if (navigator.canShare(data)) await navigator.share(data); else alert(UI.lang === "ar" ? "الجهاز ده مش بيدعم مشاركة الملفات — استخدم زرار تنزيل." : "This device can\u2019t share files — use Download."); } catch (e) {} })(); }
   else if (act === "pdf" && q) { savePdf(q, cur(q)); audit("quote.pdf_saved", "quote", q.id, null, { file: pdfName(q, cur(q)) + ".pdf" }); save(); }
   else if (act === "markSent" && q) { const b = q.status; q.status = "sent"; cur(q).sentBy = UI.user; cur(q).sentAt = new Date().toISOString(); touch(q); audit("quote.sent", "quote", q.id, { status: b }, { status: "sent" }); save(); UI.flash = ["o", t().ap.markedSent]; render(); }
   else if (act === "approve" && q) {
